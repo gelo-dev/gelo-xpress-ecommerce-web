@@ -8,11 +8,11 @@ import Reveal from "../animations/revealAnimation";
 
 export default function ContactInfoSection() {
     return (
-        <section className="py-16 px-2 md:px-5 bg-white">
+        <section className="contact-details">
             <div className="max-w-6xl mx-auto">
 
             
-                <div className="text-center max-w-3xl mx-auto mb-12">
+                <div className="mb-7">
                     <Reveal>
                             <p className="text-gray-600 leading-relaxed">
                             At <span className="font-medium text-black">GeloXpress</span>, 
@@ -25,28 +25,28 @@ export default function ContactInfoSection() {
                 </div>
 
                 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div className="grid grid-cols-1 min-[425px]:grid-cols-2 gap-5">
 
                 <Reveal delay={0.1}>
-                    <div className=" flex flex-col justify-center items-center ">
+                    <div className=" flex min-w-0 flex-col items-start ">
                         <PhoneIcon className="w-8 h-8 text-orange-500 mb-4" />
                         <h3 className="font-semibold mb-2">Phone</h3>
-                        <p className="text-gray-600 text-sm">+63 912-345-6789</p>
+                        <a className="text-orange-800 text-sm" href="tel:+639123456789">+63 912-345-6789</a>
                     </div>
                 </Reveal>
 
 
                 <Reveal delay={0.2}>
-                    <div className="flex flex-col justify-center items-center">
+                    <div className="flex min-w-0 flex-col items-start">
                         <EnvelopeIcon className="w-8 h-8 text-orange-500 mb-4" />
                         <h3 className="font-semibold mb-2">Email</h3>
-                        <p className="text-gray-600 text-sm">support@geloxpress.com</p>
+                        <a className="text-orange-800 text-sm wrap-anywhere" href="mailto:support@geloxpress.com">support@geloxpress.com</a>
                     </div>
 
                 </Reveal>
 
                 <Reveal  delay={0.3}>
-                    <div className="flex flex-col justify-center items-center">
+                    <div className="flex min-w-0 flex-col items-start">
                         <ClockIcon className="w-8 h-8 text-orange-500 mb-4" />
                         <h3 className="font-semibold mb-2">Business Hours</h3>
                         <p className="text-gray-600 text-sm">Mon - Sat</p>
@@ -55,7 +55,7 @@ export default function ContactInfoSection() {
                 </Reveal>
 
                 <Reveal  delay={0.4}>
-                    <div className="flex flex-col justify-center items-center">
+                    <div className="flex min-w-0 flex-col items-start">
                         <MapPinIcon className="w-8 h-8 text-orange-500 mb-4" />
                         <h3 className="font-semibold mb-2">Address</h3>
                         <p className="text-gray-600 text-sm">

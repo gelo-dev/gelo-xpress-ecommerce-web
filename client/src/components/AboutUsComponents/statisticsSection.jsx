@@ -41,27 +41,27 @@ export default function StatsGraphsWithExplanations() {
 
     return (
         <section className="w-full ">
-            <div className="max-w-7xl mx-auto px-6 lg:px-0">
+            <div className="max-w-7xl mx-auto min-w-0">
                 <Reveal>
-                        <h2 className="text-3xl md:text-7xl font-bold mb-12 text-center text-orange-300">
+                        <h2 className="section-heading mb-8 text-center">
                             Our Growth Over Time
                         </h2>
                 </Reveal>
                 
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
                 
                     <Reveal delay={0.1}>
                         <div className={chartStyle}>
                             <h3 className="text-xl font-bold text-center mb-4">Couriers</h3>
                             <div className="w-full h-60">
-                                <ResponsiveContainer width="100%" height="100%">
+                                <ResponsiveContainer minWidth={0} width="100%" height="100%">
                                     <BarChart data={courierData}>
                                         <CartesianGrid strokeDasharray="3 3" />
                                         <XAxis dataKey="month" />
                                         <YAxis allowDecimals={false} />
                                         <Tooltip 
-                                            formatter={(value, name, props) => [`${value}`, "Couriers"]}
+                                            formatter={(value) => [`${value}`, "Couriers"]}
                                             labelFormatter={(label, payload) => {
                                             return `${label} - Countries: ${payload[0]?.payload.country}`
                                             }}
@@ -80,13 +80,13 @@ export default function StatsGraphsWithExplanations() {
                         <div className={chartStyle}>
                             <h3 className="text-xl font-bold text-center mb-4">Products Sold</h3>
                             <div className="w-full h-60">
-                                <ResponsiveContainer width="100%" height="100%">
+                                <ResponsiveContainer minWidth={0} width="100%" height="100%">
                                     <BarChart data={productData}>
                                         <CartesianGrid strokeDasharray="3 3" />
                                         <XAxis dataKey="month" />
                                         <YAxis allowDecimals={false} />
                                         <Tooltip 
-                                            formatter={(value, name, props) => [`${value}`, "Products"]}
+                                            formatter={(value) => [`${value}`, "Products"]}
                                             labelFormatter={(label, payload) => {
                                             return `${label} - Countries: ${payload[0]?.payload.country}`
                                             }}
@@ -105,13 +105,13 @@ export default function StatsGraphsWithExplanations() {
                         <div className={chartStyle}>
                             <h3 className="text-xl font-bold text-center mb-4">Countries Served</h3>
                             <div className="w-full h-60">
-                                <ResponsiveContainer width="100%" height="100%">
+                                <ResponsiveContainer minWidth={0} width="100%" height="100%">
                                     <BarChart data={countryData}>
                                         <CartesianGrid strokeDasharray="3 3" />
                                         <XAxis dataKey="month" />
                                         <YAxis allowDecimals={false} />
                                         <Tooltip 
-                                            formatter={(value, name, props) => [`${value}`, "Countries"]}
+                                            formatter={(value) => [`${value}`, "Countries"]}
                                             labelFormatter={(label, payload) => {
                                             return `${label} - Countries: ${payload[0]?.payload.country}`
                                             }}

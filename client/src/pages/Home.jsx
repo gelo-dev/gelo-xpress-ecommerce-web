@@ -1,9 +1,6 @@
-import { useEffect,useState } from "react"
-import Reveal from "../components/animations/revealAnimation";
+import { useState } from "react"
 
-export default function HomeSection(){
-
-    const homeImage = [
+const slides = [
         {
             imageUrl: "https://res.cloudinary.com/dl1oaa2td/image/upload/v1770614869/32d444b0-8e9b-486d-a901-60972c92943b_u8dhvd.png",
             bigText:"Smart Living. Simplified",
@@ -25,76 +22,25 @@ export default function HomeSection(){
         },
         
     ]
-    
-    const[ currentIndex , setCurrentIndex ]=useState(0);
 
-    useEffect(()=>{
-        const interval = setInterval(()=>{
-            setCurrentIndex((prev)=>
-                prev === homeImage.length - 1 ? 0 : prev + 1
-            );
-        },7000)
-        return ()=> clearInterval(interval)
-    },[homeImage.length] )
+export default function HomeSection() {
+    const [slideIndex, setSlideIndex] = useState(0)
+    const slide = slides[slideIndex]
 
-    const test = ()=>{
-        alert("button is ok")
-    }
-
-        return(
-            <section id="home" className="min-h-screen ">
-                
-                <div className="relative h-screen overflow-hidden">
-                    {homeImage.map((item,index)=>(
-                        <div
-                        key={index}
-                        className={`absolute inset-0 h-[95vh] bg-cover bg-center rounded-xl md:rounded-4xl transition-opacity duration-1000 ${
-                            index === currentIndex ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-                        }`}
-                        style={{ backgroundImage: `url(${item.imageUrl})` }}
-                        >
-                            <div className="flex flex-col gap-7 p-5"> 
-                                <Reveal delay={0.2}>
-                                    <div className="flex flex-col h-[70vh] gap-3">
-                                <div className="mt-auto">
-                                    
-                                    <span className="justify-center md:ml-5 text-6xl md:text-7xl text-white font-extrabold">
-                                    {item.bigText}
-                                    </span>
-                                
-                                </div>
-                                <div className="w-[80] md:w-[100vh] flex ">
-                                    <p className="ml-0 md:ml-5 text-md md:text-xl text-white font-light">
-                                        {item.longText}
-                                    </p>
-                                </div>
-                                </div>
-                                </Reveal>  
-                                
-                                <div className="flex w-[20vh] justify-center">
-                                    <Reveal delay={0.3}>
-                                        <button
-                                        onClick={()=>test()}
-                                        className="h-12 w-32 bg-orange-400 hover:bg-orange-700
-                                                text-white font-semibold rounded-full 
-                                                shadow-md transition duration-300 ease-in-out">
-                                        Shop Now
-                                    </button>
-                                    </Reveal>
-                                    
-                                </div>
-
-                            </div>
-                            
-                
-                        </div>
-
-                        
+    return (
+        <section id="home" className="hero" aria-label="Featured collections">
+            <img className="hero-image" src={slide.imageUrl} alt="" fetchPriority={slideIndex === 0 ? "high" : "auto"} />
+            <div className="hero-content">
+                <h1>{slide.bigText}</h1>
+                <p>{slide.longText}</p>
+                <a className="primary-button" href="#shop">Shop now</a>
+                <div className="hero-controls" aria-label="Choose a featured collection">
+                    {slides.map((item, index) => (
+                        <button key={item.bigText} type="button" aria-label={item.bigText}
+                            aria-pressed={slideIndex === index} onClick={() => setSlideIndex(index)} />
                     ))}
-                            
                 </div>
-                
-                
-            </section>
-        )
+            </div>
+        </section>
+    )
 }

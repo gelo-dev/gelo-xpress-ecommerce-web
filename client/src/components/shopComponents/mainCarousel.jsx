@@ -1,9 +1,7 @@
-import { useEffect, useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/solid";
-import Reveal from "../animations/revealAnimation";
+import { useRef } from "react"
+import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/solid"
 
-export default function MainCarouselSection() {
-  const categoryImages = [
+const categoryImages = [
     {
       name: "Electronics & Gadgets",
       image:
@@ -36,82 +34,32 @@ export default function MainCarouselSection() {
     },
   ];
 
-  const [startIndex, setStartIndex] = useState(0);
-  const totalImages = categoryImages.length;
+export default function MainCarouselSection() {
+  const track = useRef(null)
 
-
-
-  const prev = () => {
-    setStartIndex((prevIndex) => (prevIndex - 1 + totalImages) % totalImages);
-  };
-
-  const next = () => {
-    setStartIndex((prevIndex) => (prevIndex + 1) % totalImages);
-  };
-
-  const slidePercentage = window.innerWidth < 768 ? 50 : 25;
-
-  const [visibleCount, setVisibleCount] = useState(4);
-
-  const extendedImages = [...categoryImages,...categoryImages.slice(0, visibleCount),];
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setVisibleCount(1); // mobile
-      } else {
-        setVisibleCount(4); // desktop
-      }
-    };
-
-    handleResize(); // run on first render
-    window.addEventListener("resize", handleResize);
-
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  function scroll(direction) {
+    const carousel = track.current
+    carousel.scrollBy({ left: carousel.clientWidth * direction })
+  }
 
   return (
-      <section className="relative w-full overflow-hidden">
-      
-        <button
-          onClick={prev}
-          className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white/70 rounded-full p-2 hover:bg-white"
-        >
-          <ChevronLeftIcon className="h-6 w-6" />
+    <section id="categories" aria-label="Product categories">
+      <div className="carousel-controls">
+        <button type="button" aria-label="Previous categories" onClick={() => scroll(-1)}>
+          <ChevronLeftIcon className="size-5" aria-hidden="true" />
         </button>
-
-        <button
-          onClick={next}
-          className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white/70 rounded-full p-2 hover:bg-white"
-        >
-          <ChevronRightIcon className="h-6 w-6" />
+        <button type="button" aria-label="Next categories" onClick={() => scroll(1)}>
+          <ChevronRightIcon className="size-5" aria-hidden="true" />
         </button>
-        <div
-          className="flex transition-transform duration-500 ease-in-out"
-          style={{
-            transform: `translateX(-${startIndex * slidePercentage}%)`,
-          }}
-        >
-          {extendedImages.map((item, index) => (
-            <div key={index} className="w-1/2 md:w-1/4 shrink-0 p-2">
-              <Reveal delay={index * 0.1}>
-                    <div className="flex flex-col items-center">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="h-[60vh] w-full object-cover rounded-2xl hover:scale-95"
-                        />
-                
-                        <p className="mt-4 text-base font-medium tracking-wide text-orange-500 text-center">
-                          {item.name}
-                        </p>
-                    </div>
-              </Reveal>
-
-            </div>
-          ))}
-        </div>
-
-      </section>
-  );
+      </div>
+      <ul ref={track} className="category-track" aria-label="Browse categories" tabIndex={0}>
+        {categoryImages.map(({ name, image }) => (
+          <li key={name}>
+            <img src={image} alt="" loading="lazy" />
+            <h3>{name}</h3>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }

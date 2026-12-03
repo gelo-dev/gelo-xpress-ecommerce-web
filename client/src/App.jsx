@@ -1,5 +1,4 @@
 
-import './App.css'
 import HeaderSection from './components/Header/header'
 
 

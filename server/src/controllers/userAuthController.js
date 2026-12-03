@@ -22,7 +22,7 @@ exports.register = async(req,res)=>{
 
         const hashedPassword = await bcrypt.hash(password , saltRouunds);
 
-        const user = User.create({
+        const user = await User.create({
             full_name,
             email,
             password: hashedPassword,
@@ -31,8 +31,8 @@ exports.register = async(req,res)=>{
 
 
         res.status(201).json({
-            message:"User Registered Successully",
-            user
+            message: "User registered successfully",
+            user: { id: user.id, full_name: user.full_name, email: user.email, role: user.role }
         })
         
     } catch (error) {

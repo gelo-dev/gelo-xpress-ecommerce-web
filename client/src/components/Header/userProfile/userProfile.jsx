@@ -1,128 +1,56 @@
+import { useRef, useState } from 'react'
+import { UserCircleIcon } from '@heroicons/react/24/outline'
+import AccountForm from '../../LogInSignup/logInSection'
 
+function readUser() {
+    if (!localStorage.getItem('token')) return null
 
-import { useState, useEffect } from "react";
-import LoginSection from "../../LogInSignup/logInSection";
-import SignUpSection from "../../LogInSignup/signUpSection";
+    try {
+        const user = JSON.parse(localStorage.getItem('user') ?? localStorage.getItem('loggedInUser'))
+        return typeof user?.full_name === 'string' && user.full_name.trim() ? user : null
+    } catch {
+        return null
+    }
+}
 
 export default function ProfileButtonSection() {
-    const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+    const dialog = useRef(null)
+    const [user, setUser] = useState(readUser)
+    const [formVersion, setFormVersion] = useState(0)
 
-    const [user, setUser] = useState(storedUser);
-    const [openDropdown, setOpenDropdown] = useState(false);
-    const [openLogIn, setOpenLogIn] = useState(false);
-    const [userExist, setUserExist] = useState(false);
+    function signOut() {
+        localStorage.removeItem('user')
+        localStorage.removeItem('loggedInUser')
+        localStorage.removeItem('token')
+        setUser(null)
+        dialog.current.close()
+    }
 
-    // Toggle between Login and SignUp forms
-    const changeSignUpForm = () => setUserExist(!userExist);
-
-    // Handle body scroll when modal opens
-    useEffect(() => {
-        if (openLogIn) {
-            document.body.style.overflow = "hidden";
-        } else {
-            document.body.style.overflow = "auto";
-        }
-        return () => {
-            document.body.style.overflow = "auto";
-        };
-    }, [openLogIn]);
-
-    // Get initials from name
-    const getInitials = (name) => {
-        if (!name) return "";
-        const words = name.trim().split(" ");
-        const initials =
-            words.length === 1
-                ? words[0][0]
-                : words[0][0] + words[words.length - 1][0];
-        return initials.toUpperCase();
-    };
-
-    // Handle logout
-    const handleLogout = () => {
-        localStorage.removeItem("user");
-        setUser(null);
-        setOpenDropdown(false);
-    };
+    function signIn(user) {
+        setUser(user)
+        dialog.current.close()
+    }
 
     return (
-        <section className="relative flex items-center gap-2 z-10">
-            {/* Account Name Button */}
-            <button
-                onClick={() => setOpenDropdown(!openDropdown)}
-                className={`text-sm font-medium ${
-                    user ? "text-blue-800" : "text-gray-700 hover:text-black"
-                }`}
-            >
-                {user ? user.full_name : "Account"}
+        <>
+            <button className="account-trigger" type="button" aria-haspopup="dialog"
+                onClick={() => dialog.current.showModal()}>
+                <UserCircleIcon className="size-6 shrink-0" aria-hidden="true" />
+                <span>{user?.full_name || 'Account'}</span>
             </button>
-
-            {/* Initials Circle */}
-            <button
-                onClick={() => setOpenDropdown(!openDropdown)}
-                className="w-10 h-10 rounded-full border flex items-center justify-center"
-            >
-                {user ? getInitials(user.full_name) : "A"}
-            </button>
-
-            {/* Dropdown */}
-            {openDropdown && (
-                <div className="absolute right-0 top-12 w-44 bg-white border rounded shadow-md z-50">
-                    {!user && (
-                        <button
-                            onClick={() => {
-                                setOpenLogIn(true);
-                                setOpenDropdown(false);
-                            }}
-                            className="block w-full px-4 py-2 text-left hover:bg-gray-100"
-                        >
-                            Login
-                        </button>
-                    )}
-                    {user && (
-                        <button
-                            onClick={handleLogout}
-                            className="block w-full px-4 py-2 text-left hover:bg-gray-100"
-                        >
-                            Logout
-                        </button>
-                    )}
-                </div>
-            )}
-
-            {/* Login / SignUp Modal */}
-            {openLogIn && !user && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center">
-                    {/* Background Overlay */}
-                    <div
-                        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-                        onClick={() => setOpenLogIn(false)}
-                    ></div>
-
-                    {/* Modal */}
-                    {userExist ? (
-                        <div
-                            className="relative bg-white rounded-2xl shadow-xl p-6 w-[90%] max-w-md"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <SignUpSection changeSignUpForm={changeSignUpForm} onLoginSuccess={(loggedUser) => {
-                                setUser(loggedUser); // update parent state
-                                setOpenLogIn(false); // close modal
-                            }} />
-                        </div>
-                    ) : (
-                        <div
-                            className="relative bg-white rounded-2xl shadow-xl p-6 w-[90%] max-w-md"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <LoginSection changeSignUpForm={changeSignUpForm} onLoginSuccess={(loggedUser) => {
-                                setUser(loggedUser); // update parent state
-                                setOpenLogIn(false); // close modal
-                            }} />
-                        </div>
-                    )}
-                </div>
-            )}
-        </section>
-    );
+            <dialog ref={dialog} className="account-dialog" aria-labelledby="account-title"
+                onClose={() => setFormVersion((version) => version + 1)}>
+                <form method="dialog" className="dialog-close">
+                    <button type="submit" aria-label="Close account dialog">×</button>
+                </form>
+                {user ? (
+                    <div className="store-form">
+                        <h2 id="account-title">Your account</h2>
+                        <p>{user.full_name}</p>
+                        <button className="primary-button" type="button" onClick={signOut}>Sign out</button>
+                    </div>
+                ) : <AccountForm key={formVersion} onSignIn={signIn} />}
+            </dialog>
+        </>
+    )
 }

@@ -1,14 +1,16 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 export default function Reveal({ children, delay = 0 }) {
+  const MotionDiv = motion.div;
+  const reduceMotion = useReducedMotion();
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
+    <MotionDiv
+      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay }}
-      viewport={{ once: false }}
+      transition={{ duration: reduceMotion ? 0 : 0.4, delay: reduceMotion ? 0 : delay }}
+      viewport={{ once: true }}
     >
       {children}
-    </motion.div>
+    </MotionDiv>
   );
 }

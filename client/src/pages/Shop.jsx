@@ -1,46 +1,19 @@
-import MainCarouselSection from "../components/shopComponents/mainCarousel"
-import DealsAndPromoSection from "../components/shopComponents/dealsAndPromos"
-import Reveal from "../components/animations/revealAnimation"
+import MainCarouselSection from '../components/shopComponents/mainCarousel'
+import DealsAndPromoSection from '../components/shopComponents/dealsAndPromos'
 
-export default function ShopSection(){
-    return(
-        <section id="shop" className="h-[325vh] md:h-[230vh]">
-            <div className="flex flex-col justify-center items-center gap-4">
-                <Reveal>
-                    <h1 className="flex text-center text-5xl md:text-7xl font-extrabold mt-5 text-orange-300">Your Favorites, All in One Place</h1>     
-                </Reveal>
-                
-                <Reveal delay={0.3}>
-                     <p className=" text-center text-lg md:text-2xl font-light">
-                        Discover curated collections of our most-loved products,handpicked to bring you style, 
-                        innovation, and everyday essentials in one seamless experience.
-                    </p>
-                </Reveal>
-               
+export default function ShopSection() {
+    return (
+        <section id="shop" className="page-section">
+            <div className="section-intro">
+                <h2>Your favorites, all in one place</h2>
+                <p>Explore everyday essentials, from electronics and home goods to fashion and beauty.</p>
             </div>
-            <div className="h-[75vh] rounded-2xl mt-5 md:mt-15">
-                <MainCarouselSection/>
+            <MainCarouselSection />
+            <div className="section-intro subsection">
+                <h2>What’s hot right now</h2>
+                <p>Discover fresh arrivals, trending picks, and customer favorites.</p>
             </div>
-            <div className="h-[75vh] rounded-2xl ">
-                <div className="flex flex-col justify-center items-center gap-4">
-                    <Reveal>
-                        <h1 className="flex text-center text-5xl md:text-7xl font-extrabold mt-5 text-orange-300">Don’t Miss What’s Hot!</h1>
-                    </Reveal>
-                    <Reveal delay={0.2}>
-                        <p className=" text-center text-lg md:text-2xl font-light">
-                            From exclusive promos and big sale items to fresh new arrivals and customer best sellers discover the products everyone’s talking about.
-                        </p>
-                    </Reveal>
-                    
-                    
-                </div>
-                <div className="mt-10">
-                    <DealsAndPromoSection/>
-                </div>
-            </div>
-
-
-            
+            <DealsAndPromoSection />
         </section>
     )
 }
