@@ -1,21 +1,23 @@
-const jwt = require ("jsonwebtoken");
+const jwt = require('jsonwebtoken');
+const User = require('../models/usersModel');
 
-exports.verifyTokens = (req,res , next)=>{
-    
-    const authHeader = req.headers.authorization;
+exports.verifyTokens = async (req, res, next) => {
+    const match = /^Bearer ([^\s]+)$/i.exec(req.get('authorization') || '');
+    if (!match) return res.status(401).json({ message: 'Sign in to continue.' });
 
-    if(!authHeader){
-        return res.status(401).json({ message : "No Token Provided"});
-    }
-
-    const token = authHeader.split(" ")[1];
+    let decoded;
     try {
-
-        const decoded = jwt.verify(token , process.env.JWT_SECRET );
-        req.user = decoded;
-        next();
-
-    } catch (error) {
-        return res.status(403).json({ message : "Invalid Token"})
+        decoded = jwt.verify(match[1], process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    } catch {
+        return res.status(401).json({ message: 'Your session has expired or is invalid.' });
     }
-}
+
+    if (!Number.isSafeInteger(decoded?.id) || decoded.id < 1) {
+        return res.status(401).json({ message: 'Your session is invalid.' });
+    }
+
+    const user = await User.findByPk(decoded.id, { attributes: { exclude: ['password'] } });
+    if (!user) return res.status(401).json({ message: 'Your session is invalid.' });
+    req.user = user;
+    next();
+};

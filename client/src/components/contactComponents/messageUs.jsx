@@ -1,10 +1,10 @@
-export default function MessageUsSection() {
+export default function MessageUsSection({ email }) {
     function openEmail(event) {
         event.preventDefault()
         const values = new FormData(event.currentTarget)
         const subject = values.get('subject').trim() || 'Store inquiry'
         const body = `${values.get('message')}\n\nFrom: ${values.get('name')} (${values.get('email')})`
-        window.location.href = `mailto:support@geloxpress.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+        window.location.href = `mailto:${encodeURI(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
     }
 
     return (

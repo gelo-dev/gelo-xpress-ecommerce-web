@@ -1,3 +1,4 @@
+import { cloudImage } from '../../utils/cloudImage'
 const slides =[
     {
         bigText: "Trending Now",
@@ -18,7 +19,7 @@ export default function DealsAndPromoSection() {
         <ul id="promotions" className="promo-grid">
             {slides.map(({ bigText, image }) => (
                 <li key={bigText}>
-                    <img src={image} alt="" loading="lazy" />
+                    <img src={cloudImage(image, 640)} alt="" loading="lazy" />
                     <h3>{bigText}</h3>
                 </li>
             ))}

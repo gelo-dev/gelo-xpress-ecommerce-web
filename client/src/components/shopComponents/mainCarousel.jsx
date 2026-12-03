@@ -1,3 +1,4 @@
+import { cloudImage } from '../../utils/cloudImage'
 import { useRef } from "react"
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/solid"
 
@@ -55,7 +56,7 @@ export default function MainCarouselSection() {
       <ul ref={track} className="category-track" aria-label="Browse categories" tabIndex={0}>
         {categoryImages.map(({ name, image }) => (
           <li key={name}>
-            <img src={image} alt="" loading="lazy" />
+            <img src={cloudImage(image, 480)} alt="" loading="lazy" />
             <h3>{name}</h3>
           </li>
         ))}

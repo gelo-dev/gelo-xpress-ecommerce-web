@@ -1,99 +1,68 @@
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const { UniqueConstraintError } = require('sequelize');
 const User = require('../models/usersModel');
-const jwt = require("jsonwebtoken");
 
-exports.register = async(req,res)=>{
+function credentials(body = {}) {
+    return {
+        email: typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '',
+        password: typeof body?.password === 'string' ? body.password : '',
+        full_name: typeof body?.full_name === 'string' ? body.full_name.trim() : '',
+    };
+}
+
+function validCredentials({ email, password }) {
+    return email.length <= 100 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        && password.length > 0 && Buffer.byteLength(password) <= 72;
+}
+
+function publicUser({ id, full_name, email, role }) {
+    return { id, full_name, email, role };
+}
+
+async function createAccount(req, res, role) {
+    const data = credentials(req.body);
+    if (!validCredentials(data) || data.full_name.length < 1 || data.full_name.length > 100 || data.password.length < 8) {
+        return res.status(400).json({ message: 'Enter a valid name and email, and a password of at least 8 characters and at most 72 bytes.' });
+    }
+
     try {
-
-//  {
-//   "full_name": "Angelo Garcia",
-//   "email": "garcia@email.com",
-//   "password": "password123"
-// }
-        const {full_name , email , password } = req.body;
-        const saltRouunds = 10
-
-        const existingEmail = await User.findOne({where :{email}});
-        if(existingEmail){
-            return res.status(400).json({
-                message : "Email is already registered."
-            });
-        }
-
-        const hashedPassword = await bcrypt.hash(password , saltRouunds);
-
-        const user = await User.create({
-            full_name,
-            email,
-            password: hashedPassword,
-            role: "user"
+        const password = await bcrypt.hash(data.password, 10);
+        const user = await User.create({ ...data, password, role });
+        return res.status(201).json({
+            message: role === 'admin' ? 'Admin Created' : 'User registered successfully',
+            ...(role === 'admin' ? { adminId: user.id } : { user: publicUser(user) }),
         });
-
-
-        res.status(201).json({
-            message: "User registered successfully",
-            user: { id: user.id, full_name: user.full_name, email: user.email, role: user.role }
-        })
-        
     } catch (error) {
-        res.status(500).json({ 
-            error : error.message
-        });
+        if (error instanceof UniqueConstraintError) {
+            return res.status(409).json({ message: 'Email is already registered.' });
+        }
+        throw error;
     }
 }
 
+exports.register = (req, res) => createAccount(req, res, 'user');
+exports.createAdmin = (req, res) => createAccount(req, res, 'admin');
 
-exports.login = async(req,res)=>{
-    try {
-        const {email , password} = req.body;
-        const user = await User.findOne({where : {email}});
-
-        if(!user){
-            return res.status(404).json({message : "User Not Found in data"});
-            
-        }
-
-        const userExist = await bcrypt.compare(password ,user.password);
-        if(!userExist){
-            return res.status(401).json({message : "Log-in Failed"});
-        }
-
-        const token = jwt.sign(
-            {
-                id : user.id,
-                role : user.role
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn : process.env.JWT_EXPIRES_IN
-            }
-        )
-        console.log('Login Works')
-
-        res.json({message : "Log-in Successully", token,
-            user: {
-            id: user.id,
-            full_name: user.full_name,
-            email: user.email,
-            role: user.role 
-        }});
-    
-    } catch (error) {
-        res.status(500).json({error : error.message});
+exports.login = async (req, res) => {
+    const data = credentials(req.body);
+    if (!validCredentials(data)) {
+        return res.status(400).json({ message: 'Enter a valid email and password.' });
     }
-}
 
-exports.authUser = async (req,res) =>{
-    try {
-        const user = await User.findByPk(req.user.id, {
-            attributes: { exclude: ["password"] }
-        });
-            if (!user) {
-                return res.status(404).json({ message: "User not found" });
-            }
-        res.json(user);
-    } catch (error) {
-        res.status(500).json({ message: "Server error" });
+    const user = await User.findOne({ where: { email: data.email } });
+    // Perform a bcrypt comparison for unknown accounts as well.
+    const fallbackHash = '$2b$10$O4sXtEURXt/LpwwBcL/riOakWm4jOgZ8DXhlcaW.HqS8okJ8DKaky';
+    const matches = await bcrypt.compare(data.password, user?.password || fallbackHash);
+    if (!user || !matches) {
+        return res.status(401).json({ message: 'Email or password is incorrect.' });
     }
-}
 
+    const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
+        algorithm: 'HS256',
+        expiresIn: process.env.JWT_EXPIRES_IN || '2h',
+    });
+    return res.json({ message: 'Signed in.', token, user: publicUser(user) });
+};
+
+exports.authUser = (req, res) => res.json(req.user);

@@ -37,3 +37,6 @@ Thumbs.db
 *.ntvs*
 *.njsproj
 *.sln
+
+.env.*
+!.env.example

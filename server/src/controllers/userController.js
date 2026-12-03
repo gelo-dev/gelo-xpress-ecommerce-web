@@ -1,25 +1,20 @@
-const User = require('../models/usersModel')
+const User = require('../models/usersModel');
 
-exports.getAllUsers = async (req,res)=>{
-    try {
-        const users = await User.findAll({
-            attributes : { exclude : ['password']} //specify the data you dont want to fetch "attributes"
-        });
-        res.json(users);
-    } catch (error) {
-        res.status(500).json({error : error.message })
-    }
+const attributes = { exclude: ['password'] };
+
+exports.getAllUsers = async (_req, res) => {
+    res.json(await User.findAll({ attributes, order: [['id', 'ASC']] }));
 };
 
-
-exports.getUserById = async(req,res)=>{
-    try {
-        const users = await User.findByPk(req.params.id,{
-            attributes : { exclude : ['password']}
-        });
-        if (!users) return res.status(404).json({ msg: "User not found" });
-        res.json(users);
-    } catch (error) {
-        res.status(500).json({error : error.message})
+exports.getUserById = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) {
+        return res.status(400).json({ message: 'Invalid user ID.' });
     }
-}
+    if (req.user.role !== 'admin' && req.user.id !== id) {
+        return res.status(403).json({ message: 'Access denied.' });
+    }
+    const user = await User.findByPk(id, { attributes });
+    if (!user) return res.status(404).json({ message: 'User not found.' });
+    res.json(user);
+};

@@ -4,7 +4,10 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "node --watch src/server.js",
+    "db:init": "node scripts/initDatabase.js",
+    "admin:create": "node scripts/createAdmin.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
@@ -16,6 +19,7 @@
     "cors": "^2.8.6",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.5",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.0.2",
@@ -23,7 +27,9 @@
     "sequelize": "^6.37.7",
     "streamifier": "^0.1.1"
   },
-  "devDependencies": {
-    "nodemon": "^3.1.11"
+  "overrides": {
+    "sequelize": {
+      "uuid": "^11.1.1"
+    }
   }
 }

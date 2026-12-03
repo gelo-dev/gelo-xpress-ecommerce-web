@@ -1,21 +1,13 @@
-const { Sequelize  }  = require("sequelize");
-require("dotenv").config();
+require('dotenv').config({ quiet: true });
+const { readFileSync } = require('node:fs');
+const { Sequelize } = require('sequelize');
 
-const myDatabase = new Sequelize (
-    process.env.DB_NAME,
-    process.env.DB_USER,
-    process.env.DB_PASSWORD,
-    {
-        
-        host: process.env.DB_HOST,
-        port: process.env.DB_PORT,
-        dialect: "mysql",
-        logging: false,
-    }
-)
-myDatabase.authenticate()
-    .then(() => console.log("✅ Sequelize connected to MySQL"))
-    .catch(err => console.error("❌ Sequelize connection error:", err));
-
-
-module.exports = myDatabase;
+module.exports = new Sequelize(process.env.DB_NAME, process.env.DB_USER, process.env.DB_PASSWORD, {
+    host: process.env.DB_HOST || '127.0.0.1',
+    port: Number(process.env.DB_PORT || 3306),
+    dialect: 'mysql',
+    logging: false,
+    dialectOptions: process.env.DB_SSL_CA
+        ? { ssl: { ca: readFileSync(process.env.DB_SSL_CA) } }
+        : {},
+});

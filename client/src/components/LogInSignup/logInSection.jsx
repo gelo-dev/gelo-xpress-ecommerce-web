@@ -39,7 +39,7 @@ export default function AccountForm({ onSignIn }) {
                 return
             }
             localStorage.setItem('token', data.token)
-            localStorage.setItem('user', JSON.stringify(data.user))
+            localStorage.removeItem('user')
             localStorage.removeItem('loggedInUser')
             onSignIn(data.user)
         } catch (error) {
@@ -52,17 +52,17 @@ export default function AccountForm({ onSignIn }) {
     return (
         <form key={String(registering)} className="store-form" onSubmit={submit}>
             <h2 id="account-title">{registering ? 'Create an account' : 'Sign in'}</h2>
-            {registering && <label>Full name<input name="name" autoComplete="name" required /></label>}
-            <label>Email<input name="email" type="email" autoComplete="email" required /></label>
+            {registering && <label>Full name<input name="name" maxLength={100} autoComplete="name" required /></label>}
+            <label>Email<input name="email" maxLength={100} type="email" autoComplete="email" required /></label>
             <label>
                 Password
-                <input name="password" type={showPassword ? 'text' : 'password'}
+                <input name="password" minLength={registering ? 8 : undefined} maxLength={72} type={showPassword ? 'text' : 'password'}
                     autoComplete={registering ? 'new-password' : 'current-password'} required />
             </label>
             {registering && (
                 <label>
                     Confirm password
-                    <input name="confirmPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required />
+                    <input name="confirmPassword" maxLength={72} type={showPassword ? 'text' : 'password'} autoComplete="new-password" required />
                 </label>
             )}
             <label className="checkbox-label">

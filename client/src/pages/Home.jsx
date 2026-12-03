@@ -1,3 +1,4 @@
+import { cloudImage } from '../utils/cloudImage'
 import { useState } from "react"
 
 const slides = [
@@ -29,7 +30,9 @@ export default function HomeSection() {
 
     return (
         <section id="home" className="hero" aria-label="Featured collections">
-            <img className="hero-image" src={slide.imageUrl} alt="" fetchPriority={slideIndex === 0 ? "high" : "auto"} />
+            <img className="hero-image" src={cloudImage(slide.imageUrl, 1200)}
+                srcSet={[480, 800, 1200, 1600].map((width) => `${cloudImage(slide.imageUrl, width)} ${width}w`).join(', ')}
+                sizes="(min-width: 80rem) 76rem, 100vw" alt="" fetchPriority={slideIndex === 0 ? "high" : "auto"} />
             <div className="hero-content">
                 <h1>{slide.bigText}</h1>
                 <p>{slide.longText}</p>

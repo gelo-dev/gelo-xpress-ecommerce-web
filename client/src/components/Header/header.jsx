@@ -17,6 +17,7 @@ const links = [
 export default function HeaderSection() {
   return (
     <>
+      <a href="#main-content" className="skip-link primary-button">Skip to content</a>
       <header className="site-header">
         <div className="site-shell header-inner">
           <a href="#home" aria-label="GeloXpress home">
@@ -28,7 +29,7 @@ export default function HeaderSection() {
           <ProfileButtonSection />
         </div>
       </header>
-      <main className="site-shell page-content">
+      <main id="main-content" className="site-shell page-content" tabIndex={-1}>
         <HomeSection />
         <ShopSection />
         <AboutSection />
